@@ -38,9 +38,9 @@ export function News({ posts }: { posts: ParishPost[] }) {
         </div>
 
         {visible.length ? (
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" aria-live="polite">
             {visible.map((post) => (
-              <div key={post.id} className="reveal flex flex-col [&>article]:h-full">
+              <div key={post.id} className="reveal flex min-w-0 flex-col [&>article]:h-full">
                 <EventCard post={post} onOpenPhoto={() => setPhotoIndex(photos.findIndex((p) => p.id === post.id))} />
               </div>
             ))}

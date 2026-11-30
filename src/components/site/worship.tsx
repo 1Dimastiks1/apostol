@@ -45,7 +45,7 @@ export function Worship({ current, archive }: { current: Stream | null; archive:
                   {live ? 'Пряма трансляція' : 'Останній запис'}
                 </span>
                 <p className="mt-6 text-xs font-bold uppercase tracking-[0.24em] text-gold-light/80">{label(current)}</p>
-                <h3 className="mt-3 font-display text-[2.2rem] leading-[1.05]">{current.title || 'Богослужіння у Петропавлівському храмі'}</h3>
+                <h3 className="mt-3 font-display text-[2.2rem] leading-[1.05] [overflow-wrap:anywhere]">{current.title || 'Богослужіння у Петропавлівському храмі'}</h3>
                 {current.description && <p className="mt-4 leading-relaxed text-ivory/65">{current.description}</p>}
               </div>
               <div className="flex flex-wrap gap-x-6 gap-y-3">
@@ -64,13 +64,13 @@ export function Worship({ current, archive }: { current: Stream | null; archive:
               <h3 className="font-display text-3xl">Архів служб</h3>
               <span className="text-xs text-ivory/45">Для перегляду може знадобитися вхід у Facebook</span>
             </div>
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {archive.map((s) => (
                 <article key={s.id} className="reveal spotlight group overflow-hidden rounded-2xl border border-white/10 bg-white/[.03] transition hover:border-gold/40">
                   <VideoFrame stream={s} />
                   <div className="p-6">
                     <p className="text-[0.65rem] font-bold uppercase tracking-[0.22em] text-gold-light/70">{s.isLive ? 'Наживо' : label(s)}</p>
-                    <h4 className="mt-2 font-display text-xl">{s.title || 'Запис богослужіння'}</h4>
+                    <h4 className="mt-2 font-display text-xl [overflow-wrap:anywhere]">{s.title || 'Запис богослужіння'}</h4>
                     {s.description && <p className="mt-2 line-clamp-2 text-sm text-ivory/55">{s.description}</p>}
                   </div>
                 </article>

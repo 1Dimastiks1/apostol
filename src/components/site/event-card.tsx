@@ -23,10 +23,10 @@ export function EventCard({ post, onOpenPhoto, preview = false }: { post: Parish
       )}
       <div className="flex flex-1 flex-col p-7">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-deep">{post.dateLabel}</p>
-        <h3 className="mt-3 font-display text-[1.7rem] leading-tight text-ink">{post.title || 'Назва події'}</h3>
+        <h3 className="mt-3 font-display text-[1.7rem] leading-tight text-ink [overflow-wrap:anywhere]">{post.title || 'Назва події'}</h3>
         {post.rich
-          ? <div className="rich mt-3 leading-relaxed text-muted-foreground" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(post.text) }} />
-          : <p className="mt-3 leading-relaxed text-muted-foreground">{post.text}</p>}
+          ? <div className="rich mt-3 leading-relaxed text-muted-foreground [overflow-wrap:anywhere]" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(post.text) }} />
+          : <p className="mt-3 leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{post.text}</p>}
         {href && (
           <a href={href} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-bold text-primary">
             {post.rich ? 'Перейти до ефіру / посилання' : 'Відкрити допис'} <ArrowUpRight className="size-4" />
