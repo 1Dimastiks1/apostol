@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { scrollToTarget } from '@/lib/smooth-scroll'
+import { SplitText } from '@/components/fx/split-text'
 
 type Props = {
   index?: string
@@ -22,8 +24,8 @@ export function SectionHeading({ index, eyebrow, title, lead, align = 'left', da
           {index && <span className="font-display text-sm tracking-normal opacity-80">{index}</span>}
           {eyebrow}
         </p>
-        <h2 className={cn('display mt-5 text-[clamp(2.4rem,5.4vw,4.6rem)]', dark ? 'text-ivory' : 'text-ink')}>{title}</h2>
-        {lead && <p className={cn('mt-6 max-w-2xl text-[1.05rem] leading-relaxed', centered && 'mx-auto', dark ? 'text-ivory/70' : 'text-muted-foreground')}>{lead}</p>}
+        <h2 className={cn('display mt-5 text-[clamp(2.4rem,5.4vw,4.6rem)]', dark ? 'text-ivory' : 'text-ink')}><SplitText>{title}</SplitText></h2>
+        {lead && <p style={{ ['--d' as string]: '.3s' }} className={cn('fx-rise mt-6 max-w-2xl text-[1.05rem] leading-relaxed', centered && 'mx-auto', dark ? 'text-ivory/70' : 'text-muted-foreground')}>{lead}</p>}
       </div>
       {aside && <div className="shrink-0">{aside}</div>}
     </div>
@@ -50,4 +52,7 @@ export function ExternalLink({ href, children, className }: { href: string; chil
   )
 }
 
-export const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+export const scrollToId = (id: string) => {
+  const el = document.getElementById(id)
+  if (el) scrollToTarget(el)
+}

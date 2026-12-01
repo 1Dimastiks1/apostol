@@ -7,7 +7,7 @@ export function EventCard({ post, onOpenPhoto, preview = false }: { post: Parish
   const img = preview ? post.imageUrl || null : safeImageUrl(post.imageUrl)
   const href = safeHttpUrl(post.href)
   return (
-    <article className={`spotlight group flex flex-col overflow-hidden rounded-3xl bg-card shadow-[0_18px_50px_-30px_rgba(74,15,18,.35)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-35px_rgba(74,15,18,.45)]`}>
+    <article data-tilt="3" className={`spotlight group flex flex-col overflow-hidden rounded-3xl bg-card shadow-[0_18px_50px_-30px_rgba(74,15,18,.35)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-35px_rgba(74,15,18,.45)]`}>
       {img ? (
         <button type="button" onClick={onOpenPhoto} className="relative block w-full overflow-hidden" aria-label={`Відкрити фото: ${post.title}`}>
           {/* Пропорція 16:10 — така сама, як кадр «Як на сайті» в редакторі; повне фото відкривається на весь екран */}

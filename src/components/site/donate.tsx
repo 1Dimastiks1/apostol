@@ -66,7 +66,8 @@ export function Donate() {
           </div>
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="spotlight reveal glass-panel self-start rounded-[2rem] p-7 sm:p-10">
+        <div className="glow-border reveal self-start rounded-[2rem] shadow-[0_40px_120px_-50px_rgba(198,160,82,.55)]">
+        <form onSubmit={onSubmit} noValidate className="spotlight glass-panel rounded-[calc(2rem-1px)] !border-transparent bg-night/80 p-7 sm:p-10">
           <fieldset>
             <legend className="text-sm font-semibold text-ivory/80">Напрям підтримки</legend>
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -98,6 +99,7 @@ export function Donate() {
           {status && <p role="status" className="mt-5 text-sm text-gold-light">{status}</p>}
           <p className="mt-6 flex items-center gap-2 text-xs text-ivory/45"><ShieldCheck className="size-4" />Оплата відбувається в ПриватБанку (Privat24). Сайт не бачить ваших платіжних даних.</p>
         </form>
+        </div>
       </div>
     </section>
   )

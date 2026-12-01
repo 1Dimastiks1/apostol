@@ -32,10 +32,11 @@ export function Gallery() {
 
         <div className="mt-10 grid grid-cols-2 gap-2.5 sm:mt-14 sm:gap-4 md:auto-rows-[220px] md:grid-flow-dense md:grid-cols-4">
           {PARISH.map((p, i) => (
-            <button key={p.src} type="button" onClick={() => setIndex(i)} className={cn('reveal-clip group relative isolate overflow-hidden rounded-2xl bg-wine-deep text-left [transform:translateZ(0)] md:aspect-auto', p.span.includes('col-span-2') ? 'col-span-2 aspect-[16/10] md:col-span-1' : 'aspect-[3/4]', p.span)} aria-label={`Відкрити фото: ${p.title}`}>
+            <button key={p.src} type="button" onClick={() => setIndex(i)} data-tilt="5" style={{ ['--d' as string]: `${(i % 4) * 0.09}s` }} className={cn('img-curtain group relative isolate overflow-hidden rounded-2xl bg-wine-deep text-left md:aspect-auto', p.span.includes('col-span-2') ? 'col-span-2 aspect-[16/10] md:col-span-1' : 'aspect-[3/4]', p.span)} aria-label={`Відкрити фото: ${p.title}`}>
               <img src={p.src} alt={p.title} loading="lazy" className="size-full transform-gpu object-cover object-[50%_25%] transition-transform duration-700 ease-out will-change-transform group-hover:scale-105" />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night/85 via-night/10 to-transparent opacity-90 transition-opacity group-hover:opacity-100" />
               <span className="pointer-events-none absolute inset-x-3 bottom-3 font-display text-[0.95rem] leading-tight text-ivory sm:bottom-5 sm:left-5 sm:right-14 sm:text-xl">{p.title}</span>
+              <span className="tilt-glare" aria-hidden="true" />
               <Expand className="pointer-events-none absolute bottom-5 right-5 hidden size-5 sm:block text-gold-light opacity-0 transition-opacity group-hover:opacity-100" />
             </button>
           ))}

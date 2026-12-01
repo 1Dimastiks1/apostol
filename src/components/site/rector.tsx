@@ -21,7 +21,8 @@ export function Rector() {
       <div className="shell grid items-center gap-16 lg:grid-cols-[.95fr_1.05fr] lg:gap-24">
         <div className="reveal relative mx-auto w-full max-w-[480px]">
           <div className="arch pointer-events-none absolute -inset-5 border border-gold/40" aria-hidden="true" />
-          <figure className="arch relative overflow-hidden bg-wine-deep shadow-[0_50px_100px_-50px_rgba(74,15,18,.7)]">
+          <figure data-tilt="5" className="img-curtain arch relative overflow-hidden bg-wine-deep shadow-[0_50px_100px_-50px_rgba(74,15,18,.7)]">
+            <span className="tilt-glare" aria-hidden="true" />
             {RECTOR_PHOTOS.map((p, i) => (
               <img key={p.file} src={photo(p.file)} alt={p.alt} loading="lazy" className={cn('aspect-[4/5] w-full object-cover object-top transition-opacity duration-700', i === active ? 'relative opacity-100' : 'absolute inset-0 opacity-0')} aria-hidden={i !== active} />
             ))}

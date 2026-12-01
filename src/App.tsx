@@ -21,11 +21,15 @@ import { PageChrome, SiteFooter } from '@/components/site/site-footer'
 import { Ambient } from '@/components/site/ambient'
 import { ConsentBanner } from '@/components/site/consent'
 import { OutboxSync } from '@/components/site/outbox-sync'
+import { FxRuntime } from '@/components/fx/fx-runtime'
+import { Intro } from '@/components/fx/intro'
 
 export default function App() {
   const { posts, current, archive, announcement } = useParishData()
   return (
     <>
+      <Intro />
+      <FxRuntime />
       <Ambient />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ivory focus:px-4 focus:py-2">Перейти до вмісту</a>
       <SiteHeader />

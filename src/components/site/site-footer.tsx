@@ -5,6 +5,8 @@ import { ADDRESS, PARISH_PAGE, PHONE, PHONE_LABEL, RECTOR_PAGE, RECTOR_PHONE, RE
 import { cn } from '@/lib/utils'
 import { Ornament } from './section-heading'
 import { InstallApp } from './install-app'
+import { SplitText } from '@/components/fx/split-text'
+import { scrollToTarget } from '@/lib/smooth-scroll'
 
 const COLUMNS = [
   { title: 'Богослужіння', links: [['Розклад', '#schedule'], ['Онлайн-трансляції', '#online'], ['Церковний календар', '#calendar'], ['Дванадесяті свята', '#feasts'], ['Молитви парафії', '#prayers']] },
@@ -19,7 +21,7 @@ export function SiteFooter() {
       <div className="shell">
         <div className="text-center">
           <Ornament />
-          <p className="display mt-8 text-[clamp(2.2rem,5vw,4rem)]">Храм святих апостолів <span className="gold-text italic">Петра і Павла</span></p>
+          <p className="display mt-8 text-[clamp(2.2rem,5vw,4rem)]"><SplitText step={0.07}>Храм святих апостолів <span className="gold-text italic">Петра і Павла</span></SplitText></p>
           <p className="mt-4 text-xs font-bold tracking-[0.3em] text-gold-light/70">ПРАВОСЛАВНА ЦЕРКВА УКРАЇНИ · КАМ’ЯНЕЦЬ-ПОДІЛЬСЬКИЙ</p>
         </div>
         <div className="mt-20 grid gap-12 border-t border-white/10 pt-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
@@ -125,7 +127,7 @@ export function PageChrome() {
     <>
       <div ref={halo} className="cursor-halo" aria-hidden="true" />
       <div className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-gradient-to-r from-gold-deep via-gold to-gold-light" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
-      <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Повернутися нагору" className={cn('magnetic fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 grid size-11 sm:right-5 sm:size-12 place-items-center rounded-full border border-gold/40 bg-night/90 text-gold-light shadow-xl backdrop-blur transition duration-300 hover:border-gold xl:bottom-8', progress > 0.06 ? 'opacity-100' : 'pointer-events-none translate-y-3 opacity-0')}>
+      <button type="button" onClick={() => scrollToTarget(0)} aria-label="Повернутися нагору" className={cn('magnetic fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 grid size-11 sm:right-5 sm:size-12 place-items-center rounded-full border border-gold/40 bg-night/90 text-gold-light shadow-xl backdrop-blur transition duration-300 hover:border-gold xl:bottom-8', progress > 0.06 ? 'opacity-100' : 'pointer-events-none translate-y-3 opacity-0')}>
         <ArrowUp className="size-5" />
       </button>
       <nav aria-label="Швидкі переходи" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 rounded-2xl border border-white/10 bg-night/90 p-1.5 shadow-2xl backdrop-blur-xl xl:hidden">

@@ -3,6 +3,7 @@ import { Embers } from '@/components/ui/embers'
 import { SUNDAY_SCHEDULE, photo } from '@/lib/parish'
 import { ExternalLink, SectionHeading } from './section-heading'
 import { PARISH_PAGE } from '@/lib/parish'
+import { ScrollWords } from '@/components/fx/scroll-words'
 
 export function Schedule() {
   return (
@@ -16,7 +17,8 @@ export function Schedule() {
             title={<>Неділі <br />та <em className="text-primary">свята</em></>}
             lead="Постійний графік богослужінь у храмі. Перед великими святами час може змінюватися — актуальні оголошення публікуємо на сторінці парафії."
           />
-          <div className="reveal mt-12 overflow-hidden rounded-2xl">
+          <div data-tilt="5" className="img-curtain mt-12 overflow-hidden rounded-2xl">
+            <span className="tilt-glare" aria-hidden="true" />
             <img src={photo('parish/interior-nave.jpg')} alt="Інтер’єр Петропавлівського храму: неф і позолочений іконостас" className="aspect-[5/4] w-full object-cover" loading="lazy" />
           </div>
           <ExternalLink href={PARISH_PAGE} className="mt-8 text-primary">Оголошення парафії у Facebook</ExternalLink>
@@ -45,12 +47,12 @@ export function ScriptureBanner() {
   return (
     <section className="grain relative isolate overflow-hidden bg-night py-32 text-center text-ivory sm:py-44" aria-label="Слово Святого Письма">
       <Embers className="-z-[5]" />
-      <img src={photo('parish/iconostasis-gold.jpg')} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-45" loading="lazy" />
+      <img src={photo('parish/iconostasis-gold.jpg')} alt="" className="parallax absolute inset-0 -z-10 size-full object-cover opacity-45" loading="lazy" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-night via-night/40 to-night" />
       <div className="shell reveal max-w-4xl">
         <p className="font-display text-7xl leading-none text-gold" aria-hidden="true">“</p>
         <blockquote className="display -mt-4 text-[clamp(2rem,4.6vw,3.8rem)] italic">
-          Ти — Петро, і на цім камені Я збудую Церкву Мою, і пекельні ворота не переможуть її.
+          <ScrollWords text="Ти — Петро, і на цім камені Я збудую Церкву Мою, і пекельні ворота не переможуть її." />
         </blockquote>
         <p className="mt-8 text-xs font-bold tracking-[0.35em] text-gold-light">ЄВАНГЕЛІЄ ВІД МАТВІЯ 16:18</p>
       </div>
