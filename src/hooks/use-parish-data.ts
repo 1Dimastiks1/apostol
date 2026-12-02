@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   type AdminEvent, type FacebookSnapshot, type ParishPost, type Stream,
   FALLBACK_POSTS, FALLBACK_STREAMS, RETENTION_DAYS, categoryLabel,
-  embedUrl, formatDateTime, isRecent, timeOf,
+  embedUrl, eventDay, eventEnded, formatDayMonth, isRecent, timeOf,
 } from '@/lib/parish'
 
 const POLL_MS = 30_000
@@ -84,8 +84,8 @@ export function useParishData(): ParishData {
     // Події з адмінки — завжди показуємо, вони керуються вручну
     const adminPosts: ParishPost[] = (events || []).map((item) => ({
       id: item.id,
-      date: (item.date || '').slice(0, 10),
-      dateLabel: formatDateTime(item.date),
+      date: eventDay(item.date),
+      dateLabel: formatDayMonth(item.date),
       title: item.title || '',
       text: item.description || '',
       href: item.link || '',
@@ -125,13 +125,13 @@ export function useParishData(): ParishData {
     // Оголошення в першому екрані: найближча подія з адмінки або останній допис про розклад
     const now = Date.now()
     const upcoming = (events || [])
-      .filter((e) => { const t = Date.parse(e.date || ''); return !Number.isFinite(t) || t + 4 * 3_600_000 >= now })
-      .sort((a, b) => (Date.parse(a.date || '') || 0) - (Date.parse(b.date || '') || 0))
+      .filter((e) => !eventEnded(e.date, now))
+      .sort((a, b) => eventDay(a.date).localeCompare(eventDay(b.date)))
     const nextEvent = upcoming[0] || events?.[0]
     let announcement: Announcement | null = null
     if (nextEvent) {
       announcement = {
-        eyebrow: `Оголошення · ${formatDateTime(nextEvent.date)}`,
+        eyebrow: `Оголошення · ${formatDayMonth(nextEvent.date)}`,
         title: nextEvent.title || 'Подія парафії',
         text: nextEvent.description || '',
         rich: true,

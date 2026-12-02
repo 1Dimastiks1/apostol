@@ -7,6 +7,7 @@ import { CalendarSection } from '@/components/site/calendar-section'
 import { Feasts } from '@/components/site/feasts'
 import { Rector } from '@/components/site/rector'
 import { Gallery } from '@/components/site/gallery'
+import { Film } from '@/components/site/film'
 import { Pilgrimage } from '@/components/site/pilgrimage'
 import { Sacraments } from '@/components/site/sacraments'
 import { News } from '@/components/site/news'
@@ -42,6 +43,7 @@ export default function App() {
         <ScriptureBanner />
         <Feasts />
         <Rector />
+        <Film />
         <Gallery />
         <Pilgrimage />
         <News posts={posts} />

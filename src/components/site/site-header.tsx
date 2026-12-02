@@ -5,6 +5,7 @@ import { MetalButton } from '@/components/ui/liquid-glass-button'
 import { PARISH_PAGE } from '@/lib/parish'
 import { cn } from '@/lib/utils'
 import { scrollToId } from './section-heading'
+import { OcuEmblemAnimated } from '@/components/fx/ocu-emblem'
 
 const LINKS = [
   ['Розклад', 'schedule'],
@@ -68,9 +69,8 @@ export function SiteHeader() {
     <header style={{ paddingTop: `calc(${scrolled || open ? '0.75rem' : '1.25rem'} + env(safe-area-inset-top, 0px))` }} className={cn('fixed inset-x-0 top-0 z-50 transition-all duration-500', hidden && !open && 'header-hidden', open ? 'bg-night/[.97] pb-3 shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)] backdrop-blur-xl' : scrolled ? 'bg-night/85 pb-3 shadow-[0_10px_40px_-20px_rgba(0,0,0,.8)] backdrop-blur-xl' : 'bg-transparent pb-5')}>
       <div className="shell flex items-center justify-between gap-6">
         <a href="#home" className="group flex items-center gap-3.5 text-ivory" aria-label="На головну">
-          <span className="relative grid size-10 shrink-0 sm:size-11 place-items-center rounded-full border border-gold/50 bg-gradient-to-b from-wine to-wine-deep text-gold-light shadow-[inset_0_1px_0_rgba(255,255,255,.15)] transition group-hover:border-gold">
-            <svg width="16" height="22" viewBox="0 0 18 24" fill="none" aria-hidden="true"><path d="M9 0v24M3 6h12M5 17l8-3" stroke="currentColor" strokeWidth="1.6" /></svg>
-          </span>
+          {/* Емблема ПЦУ: після заставки й далі кожні 10 секунд знову вимальовується пером */}
+          <OcuEmblemAnimated size="small" repeatEvery={10_000} afterIntro className="size-11 shrink-0 drop-shadow-[0_2px_12px_rgba(198,160,82,.35)] transition duration-500 group-hover:scale-105 group-hover:drop-shadow-[0_2px_16px_rgba(232,207,141,.6)] sm:size-12" />
           <span className="leading-tight">
             <span className="block whitespace-nowrap font-display text-lg font-semibold tracking-wide sm:text-[1.35rem]">Петропавлівський храм</span>
             <span className="block text-[0.55rem] font-bold tracking-[0.22em] text-gold-light/80 sm:text-[0.6rem] sm:tracking-[0.3em]">ПРАВОСЛАВНА ЦЕРКВА УКРАЇНИ</span>

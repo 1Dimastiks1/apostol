@@ -3,7 +3,7 @@ import { LiquidButton, MetalButton } from '@/components/ui/liquid-glass-button'
 import type { Announcement } from '@/hooks/use-parish-data'
 import { photo, sanitizeRichHtml, safeHttpUrl } from '@/lib/parish'
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { SplitText } from '@/components/fx/split-text'
 import { VelocityMarquee } from '@/components/fx/velocity-marquee'
 import { canUseRichPointer } from '@/lib/smooth-scroll'
@@ -17,17 +17,59 @@ const FACTS = [
   { icon: MapPin, value: 'Татарська, 9', label: 'Кам’янець-Подільський' },
 ]
 
+const HERO_PHOTO = photo('parish/apse-spruce.jpg')
+const VIDEO_DIR = `${import.meta.env.BASE_URL}video`
+// Вертикальні екрани (телефони, планшети) отримують окремо скадровані вертикальні версії — без зайвого «наближення»
+const PHONE = '(orientation: portrait) and (max-width: 767px)'
+const PORTRAIT = '(orientation: portrait)'
+
+/** Яке відео й заставку брати під цей екран (обирається один раз при відкритті сторінки) */
+function pickVideo() {
+  const mq = (q: string) => window.matchMedia(q).matches
+  if (mq(PHONE)) return { kind: 'phone' as const, poster: 'hero-poster-phone.jpg' }
+  if (mq(PORTRAIT)) return { kind: 'tablet' as const, poster: 'hero-poster-tablet.jpg' }
+  return { kind: 'wide' as const, poster: 'hero-poster.jpg' }
+}
+
 function HeroBackdrop() {
+  const [videoOk, setVideoOk] = useState(true)
+  const [pick] = useState(() => (typeof window === 'undefined' ? null : pickVideo()))
+  // Без відео: людина просила менше руху або ввімкнула економію трафіку
+  const [skip] = useState(() => typeof window !== 'undefined' && (
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)))
+  const showVideo = Boolean(pick) && videoOk && !skip
+  const vertical = pick?.kind !== 'wide'
   const { scrollY } = useScroll()
   const y = useTransform(scrollY, [0, 900], [0, 180])
   const fade = useTransform(scrollY, [0, 700], [1, 0.35])
   return (
     <div className="absolute inset-0 -z-10 overflow-hidden">
-      <motion.div style={{ y, opacity: fade }} className="absolute inset-x-0 -top-[8%] h-[116%]">
-        <img src={photo('parish/apse-spruce.jpg')} alt="" className="hero-zoom size-full object-cover object-[50%_35%] opacity-45" fetchPriority="high" />
+      {/* Для відео — не вище за екран і без запасу +16% під паралакс: інакше кадр збільшувався й обрізались краї */}
+      <motion.div style={{ y, opacity: fade }} className={showVideo ? 'absolute inset-x-0 top-0 h-full max-h-[100svh]' : 'absolute inset-x-0 -top-[8%] h-[116%]'}>
+        {showVideo && pick ? (
+          // Фонове відео (готує scripts/hero-video-ai.sh): телефон 9:16, планшет 3:4, комп'ютер 16:9 (2K або 1080p).
+          // Якщо файл не вантажиться — фото
+          <video className="size-full object-cover object-center opacity-90" poster={`${VIDEO_DIR}/${pick.poster}`} autoPlay muted loop playsInline preload="auto" aria-hidden="true">
+            {pick.kind === 'phone' && <source src={`${VIDEO_DIR}/hero-phone.mp4`} type="video/mp4" onError={() => setVideoOk(false)} />}
+            {pick.kind === 'tablet' && <source src={`${VIDEO_DIR}/hero-tablet.mp4`} type="video/mp4" onError={() => setVideoOk(false)} />}
+            {pick.kind === 'wide' && <source src={`${VIDEO_DIR}/hero-1440.mp4`} type="video/mp4" media="(min-width: 1700px), (min-width: 1200px) and (min-resolution: 2dppx)" />}
+            {pick.kind === 'wide' && <source src={`${VIDEO_DIR}/hero-1080.mp4`} type="video/mp4" onError={() => setVideoOk(false)} />}
+          </video>
+        ) : (
+          <img src={HERO_PHOTO} alt="" className="hero-zoom size-full object-cover object-[50%_35%] opacity-45" fetchPriority="high" />
+        )}
       </motion.div>
       <div className="rays pointer-events-none absolute left-1/2 top-[-60%] aspect-square w-[160%] -translate-x-1/2 opacity-[.16] mix-blend-screen [background:repeating-conic-gradient(from_0deg,transparent_0deg_14deg,rgba(246,227,168,.9)_16deg,transparent_19deg)] [mask-image:radial-gradient(circle,#000_0%,transparent_60%)]" aria-hidden="true" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_40%,rgba(90,20,24,.4),transparent_60%),linear-gradient(180deg,rgba(15,7,6,.7)_0%,rgba(15,7,6,.5)_40%,#0f0706_100%)]" />
+      {showVideo && vertical ? (
+        // На телефоні й планшеті текст займає майже весь екран — рівне затемнення, внизу плавно в темне тло
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,7,6,.62)_0%,rgba(15,7,6,.5)_45%,rgba(15,7,6,.7)_80%,#0f0706_100%)]" />
+      ) : showVideo ? (
+        // Над відео: темніше зліва (там текст), світліше справа й у центрі — щоб відео було видно, а не «каламутно»
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,7,6,.82)_0%,rgba(15,7,6,.55)_42%,rgba(15,7,6,.18)_100%),linear-gradient(180deg,rgba(15,7,6,.45)_0%,transparent_22%,transparent_62%,#0f0706_100%)]" />
+      ) : (
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_40%,rgba(90,20,24,.4),transparent_60%),linear-gradient(180deg,rgba(15,7,6,.7)_0%,rgba(15,7,6,.5)_40%,#0f0706_100%)]" />
+      )}
     </div>
   )
 }
@@ -61,7 +103,7 @@ export function Hero({ announcement }: { announcement: Announcement | null }) {
   const textX = useTransform(p.x, [-1, 1], [8, -8])
   return (
     <section id="home" className="grain relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-night text-ivory">
-      {/* Тло: фото нашого храму з повільним наближенням, паралаксом і променями світла */}
+      {/* Тло: відео (або фото) храму з паралаксом і променями світла */}
       <HeroBackdrop />
       <Embers className="-z-[5]" />
       <div className="shell grid flex-1 items-center gap-14 pb-16 pt-36 lg:grid-cols-[1.1fr_.9fr] lg:gap-10 lg:pt-32">

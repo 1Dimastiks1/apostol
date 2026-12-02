@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronDown, ChevronUp, Crop, ExternalLink, Eraser, Eye, ImagePlus, Loader2, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ApiError, api, formatDateTime, fromLocalInput, toLocalInput, type ParishEvent } from './api'
+import { ApiError, api, type ParishEvent } from './api'
 import type { Notify } from './admin-app'
 import { compressImage, eventImageSrc } from './image'
-import { EVENT_CATEGORIES, categoryLabel, formatDateTime as siteDate, type ParishPost } from '@/lib/parish'
+import { EVENT_CATEGORIES, categoryLabel, eventDay, eventEnded, formatDayMonth, type ParishPost } from '@/lib/parish'
 import { EventCard } from '@/components/site/event-card'
 import { Lightbox } from '@/components/site/lightbox'
 import { PhotoCropper } from './photo-cropper'
@@ -22,7 +22,9 @@ type Draft = {
 }
 
 const blank = (): Draft => ({ title: '', date: '', description: '', link: '', category: 'schedule', imageSrc: null, newImage: null, removeImage: false, originalSrc: null })
-const isPast = (value: string) => { const t = Date.parse(value); return Number.isFinite(t) && t < Date.now() }
+const isPast = (value: string) => eventEnded(value)
+const dayWithYear = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const adminDay = (value?: string) => { const d = eventDay(value); return d ? dayWithYear.format(new Date(`${d}T12:00:00Z`)) : '—' }
 
 export function EventsPanel({ notify, onError }: { notify: Notify; onError: (e: unknown) => void }) {
   const [events, setEvents] = useState<ParishEvent[] | null>(null)
@@ -64,7 +66,7 @@ export function EventsPanel({ notify, onError }: { notify: Notify; onError: (e: 
         link: found.link || found.videoUrl || d.link,
         title: d.title.trim() ? d.title : found.title,
         description: d.description.trim() ? d.description : found.description,
-        date: d.date || (found.date ? toLocalInput(found.date) : ''),
+        date: d.date || eventDay(found.date),
       }))
       notify({ kind: 'success', title: 'Дані підтягнуто з Facebook', text: 'Перевірте назву, опис і дату перед збереженням. Facebook віддає лише початок тексту.' })
     } catch (err) { onError(err) } finally { setResolving(false) }
@@ -78,13 +80,13 @@ export function EventsPanel({ notify, onError }: { notify: Notify; onError: (e: 
     if (!draft) return
     const found: typeof errors = {}
     if (!draft.title.trim()) found.title = 'Вкажіть назву події'
-    if (!draft.date) found.date = 'Вкажіть дату й час'
+    if (!draft.date) found.date = 'Вкажіть дату'
     if (draft.link.trim() && !/^https?:\/\//i.test(draft.link.trim())) found.link = 'Посилання має починатися з https://'
     setErrors(found)
     if (Object.keys(found).length) return
     setSaving(true)
     const body = {
-      title: draft.title.trim(), date: fromLocalInput(draft.date), description: draft.description.trim(), link: draft.link.trim(), category: draft.category,
+      title: draft.title.trim(), date: draft.date, description: draft.description.trim(), link: draft.link.trim(), category: draft.category,
       ...(draft.newImage ? { image: draft.newImage } : {}),
       ...(draft.removeImage && !draft.newImage ? { removeImage: true } : {}),
     }
@@ -175,7 +177,7 @@ export function EventsPanel({ notify, onError }: { notify: Notify; onError: (e: 
           <article key={e.id} className={cn('flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:p-6', isPast(e.date) && 'opacity-60')}>
             {eventImageSrc(e) && <img src={eventImageSrc(e)!} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover sm:aspect-square sm:w-24" />}
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold-deep">{categoryLabel(e.category || 'schedule')} · {formatDateTime(e.date)}{isPast(e.date) && ' · минула'}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold-deep">{categoryLabel(e.category || 'schedule')} · {adminDay(e.date)}{isPast(e.date) && ' · минула'}</p>
               <h3 className="mt-1.5 font-display text-2xl leading-tight text-ink">{e.title}</h3>
               {e.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{e.description.replace(/<[^>]+>/g, ' ')}</p>}
               {e.link && <a href={e.link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"><ExternalLink className="size-3.5" />Посилання</a>}
@@ -185,7 +187,7 @@ export function EventsPanel({ notify, onError }: { notify: Notify; onError: (e: 
                 <button type="button" className={cn(btn.ghost, '!min-h-5 !px-2 !py-0.5')} onClick={() => move(e.id, -1)} disabled={idx === 0} aria-label={`Підняти вище: ${e.title}`}><ChevronUp className="size-4" /></button>
                 <button type="button" className={cn(btn.ghost, '!min-h-5 !px-2 !py-0.5')} onClick={() => move(e.id, 1)} disabled={idx === sorted.length - 1} aria-label={`Опустити нижче: ${e.title}`}><ChevronDown className="size-4" /></button>
               </div>
-              <button type="button" className={btn.ghost} onClick={() => { setErrors({}); setInitial(null); setDraft({ id: e.id, title: e.title, date: toLocalInput(e.date), description: e.description || '', link: e.link || '', category: e.category || 'schedule', imageSrc: eventImageSrc(e), newImage: null, removeImage: false, originalSrc: null }); setInitial(null) }} aria-label={`Редагувати: ${e.title}`}><Pencil className="size-4" /></button>
+              <button type="button" className={btn.ghost} onClick={() => { setErrors({}); setInitial(null); setDraft({ id: e.id, title: e.title, date: eventDay(e.date), description: e.description || '', link: e.link || '', category: e.category || 'schedule', imageSrc: eventImageSrc(e), newImage: null, removeImage: false, originalSrc: null }); setInitial(null) }} aria-label={`Редагувати: ${e.title}`}><Pencil className="size-4" /></button>
               <button type="button" className={btn.danger} onClick={() => setToDelete(e)} aria-label={`Видалити: ${e.title}`}><Trash2 className="size-4" /></button>
             </div>
           </article>
@@ -206,7 +208,7 @@ export function EventsPanel({ notify, onError }: { notify: Notify; onError: (e: 
         {draft && (
           <div className="grid gap-5">
             <Field label="Назва *" error={errors.title}><input className="field font-normal" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="Престольне свято" maxLength={140} /></Field>
-            <Field label="Дата та час *" error={errors.date}><input type="datetime-local" className="field font-normal" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} /></Field>
+            <Field label="Дата *" error={errors.date}><input type="date" className="field font-normal" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} /></Field>
             <Field label="Опис" hint="Можна виділяти слова тегами <b> та <i>, додавати посилання <a>"><textarea rows={4} className="field resize-y font-normal" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} placeholder="Сповідь о 08:30, Божественна Літургія о 09:00…" /></Field>
             <div className="grid gap-1.5">
               <span className="text-sm font-semibold text-ink">Позначка на картці та у фільтрі</span>
@@ -248,7 +250,7 @@ export function EventsPanel({ notify, onError }: { notify: Notify; onError: (e: 
 
       {draft && (() => {
         const post: ParishPost = {
-          id: 'preview', date: '', dateLabel: draft.date ? siteDate(fromLocalInput(draft.date)) : 'Дата і час події',
+          id: 'preview', date: '', dateLabel: draft.date ? formatDayMonth(draft.date) : 'Дата події',
           title: draft.title.trim(), text: draft.description.trim() || '', href: draft.link.trim(), imageUrl: draft.imageSrc,
           category: draft.category, type: categoryLabel(draft.category), rich: true,
         }

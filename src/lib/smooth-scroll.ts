@@ -25,7 +25,6 @@ export function startSmoothScroll() {
     autoRaf: true,
     lerp: 0.085,
     wheelMultiplier: 0.95,
-    anchors: { offset: headerOffset(), duration: 1.4 },
     allowNestedScroll: true,
     // Вікна поверх сторінки (фото, свята, встановлення) гортаються своєю прокруткою
     prevent: (node) => node.matches?.('[role="dialog"], [aria-modal="true"], [data-lenis-prevent]') ?? false,
@@ -37,13 +36,61 @@ export function startSmoothScroll() {
   return () => { watcher.disconnect(); lenis?.destroy(); lenis = null }
 }
 
-/** Плавно прокрутити до елемента (з урахуванням шапки) або до позиції */
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+let running = 0
+
+/**
+ * Плавно прокрутити до елемента (з урахуванням висоти шапки) або до позиції.
+ * Однаково на комп'ютері й телефоні: тривалість залежить від відстані (0,8–2 с), а точка призначення
+ * перераховується щокадру — якщо по дорозі довантажились фото й сторінка «поїхала», ми все одно
+ * зупинимось точно на початку розділу. Дотик чи коліщатко під час руху — зупиняє прокрутку.
+ */
 export function scrollToTarget(target: HTMLElement | number) {
-  if (lenis) {
-    lenis.scrollTo(target, { offset: typeof target === 'number' ? 0 : headerOffset(), duration: 1.4 })
-    return
+  const dest = () => {
+    if (typeof target === 'number') return target
+    const max = document.documentElement.scrollHeight - window.innerHeight
+    return Math.min(max, Math.max(0, target.getBoundingClientRect().top + window.scrollY + headerOffset()))
   }
-  const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth'
-  if (typeof target === 'number') window.scrollTo({ top: target, behavior })
-  else target.scrollIntoView({ behavior, block: 'start' })
+  const setY = (y: number) => {
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
+    else window.scrollTo({ top: y, behavior: 'instant' })
+  }
+  cancelAnimationFrame(running)
+  if (prefersReducedMotion()) { setY(dest()); return }
+
+  const start = window.scrollY
+  const distance = Math.abs(dest() - start)
+  if (distance < 2) return
+  const duration = Math.min(2000, Math.max(800, 550 + distance / 14))
+  const t0 = performance.now()
+  let stopped = false
+  const stop = () => { stopped = true; cancelAnimationFrame(running); detach() }
+  const detach = () => { window.removeEventListener('wheel', stop); window.removeEventListener('touchstart', stop) }
+  window.addEventListener('wheel', stop, { passive: true, once: true })
+  window.addEventListener('touchstart', stop, { passive: true, once: true })
+  const tick = (now: number) => {
+    if (stopped) return
+    const t = Math.min(1, (now - t0) / duration)
+    setY(start + (dest() - start) * easeInOutCubic(t))
+    if (t < 1) running = requestAnimationFrame(tick)
+    else detach()
+  }
+  running = requestAnimationFrame(tick)
+}
+
+/** Усі посилання-якорі на сторінці (#schedule, #contacts…) гортають плавно, а не стрибають */
+export function bindAnchorLinks() {
+  const onClick = (e: MouseEvent) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    const link = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null
+    if (!link || link.target === '_blank') return
+    const id = decodeURIComponent(link.getAttribute('href')!.slice(1))
+    const el = id ? document.getElementById(id) : null
+    if (!el) return
+    e.preventDefault()
+    scrollToTarget(el)
+    if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`)
+  }
+  document.addEventListener('click', onClick, true)
+  return () => document.removeEventListener('click', onClick, true)
 }

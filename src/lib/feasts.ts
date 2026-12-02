@@ -1,3 +1,4 @@
+import { scrollToTarget } from './smooth-scroll'
 /** Дванадесяті свята: за церковним роком, від початку вересня (новоюліанський календар ПЦУ) */
 export type Feast = {
   id: string
@@ -169,5 +170,6 @@ export function showInSiteCalendar(date: Date) {
   const iso = isoDay(date)
   if (window.churchCalendarGoTo) window.churchCalendarGoTo(iso)
   else window.__churchCalendarPendingDate = iso
-  document.getElementById('calendar')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const cal = document.getElementById('calendar')
+  if (cal) scrollToTarget(cal)
 }

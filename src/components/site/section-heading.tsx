@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { scrollToTarget } from '@/lib/smooth-scroll'
 import { SplitText } from '@/components/fx/split-text'
+import { OcuEmblem } from '@/components/fx/ocu-emblem'
 
 type Props = {
   index?: string
@@ -37,7 +38,7 @@ export function Ornament({ className }: { className?: string }) {
   return (
     <div className={cn('flex items-center justify-center gap-4 text-gold', className)} aria-hidden="true">
       <span className="hairline w-24" />
-      <svg width="18" height="24" viewBox="0 0 18 24" fill="none"><path d="M9 0v24M3 6h12M5 17l8-3" stroke="currentColor" strokeWidth="1.4" /></svg>
+      <OcuEmblem className="size-11" />
       <span className="hairline w-24" />
     </div>
   )

@@ -127,3 +127,4 @@ const targets = [
   ['admin-192.png', 192, 0.9, true], ['admin-512.png', 512, 0.9, true], ['admin-maskable-512.png', 512, 0.62, true], ['admin-apple-touch-icon.png', 180, 0.88, true],
 ];
 for (const [name, size, safe, badge] of targets) { writeFileSync(new URL(`../public/icons/${name}`, import.meta.url), render(size, safe, badge)); console.log('✓', name); }
+

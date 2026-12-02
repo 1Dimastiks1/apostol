@@ -117,15 +117,29 @@ export const SUNDAY_SCHEDULE = [
 /* ── Утиліти ── */
 
 const dateFmt = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })
-const dateTimeFmt = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+const dayMonthFmt = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' })
+const kyivDayFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Kyiv' })
 
 export const formatDate = (value?: string) => {
   const t = Date.parse(value || '')
   return Number.isFinite(t) ? dateFmt.format(new Date(t)) : (value || '')
 }
-export const formatDateTime = (value?: string) => {
-  const t = Date.parse(value || '')
-  return Number.isFinite(t) ? dateTimeFmt.format(new Date(t)) : (value || '')
+/** Дата події без години: «РРРР-ММ-ДД» (старі події з часом переводимо в день за Києвом) */
+export const eventDay = (value?: string) => {
+  if (!value) return ''
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
+  const t = Date.parse(value)
+  return Number.isFinite(t) ? kyivDayFmt.format(new Date(t)) : ''
+}
+/** «8 листопада» — подію показуємо лише днем і місяцем, без години */
+export const formatDayMonth = (value?: string) => {
+  const day = eventDay(value)
+  return day ? dayMonthFmt.format(new Date(`${day}T12:00:00Z`)) : (value || '')
+}
+/** Подія вважається минулою лише після кінця свого дня (за Києвом) */
+export const eventEnded = (value?: string, now = Date.now()) => {
+  const day = eventDay(value)
+  return day ? Date.parse(`${day}T23:59:59+02:00`) < now : false
 }
 
 export const timeOf = (item: { date?: string; createdAt?: string }) => {

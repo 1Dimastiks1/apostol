@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { canUseRichPointer, startSmoothScroll } from '@/lib/smooth-scroll'
+import { bindAnchorLinks, canUseRichPointer, startSmoothScroll } from '@/lib/smooth-scroll'
 
 // Елементи, що «оживають», коли з'являються на екрані (клас .is-in додається один раз)
 const REVEAL = '.split, .img-curtain, .fx-rise, .reveal'
@@ -36,8 +36,9 @@ export function FxRuntime() {
     return () => { io.disconnect(); mo.disconnect(); cancelAnimationFrame(pending) }
   }, [])
 
-  // Плавна прокрутка
+  // Плавна прокрутка коліщатком і плавні переходи за посиланнями-якорями
   useEffect(() => startSmoothScroll(), [])
+  useEffect(() => bindAnchorLinks(), [])
 
   // 3D-нахил за курсором
   useEffect(() => {

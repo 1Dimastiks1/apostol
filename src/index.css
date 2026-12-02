@@ -702,3 +702,7 @@ html.intro-playing .split .st-i { transform: translateY(112%) rotate(5deg); opac
   .glow-border { animation: none; }
   [data-tilt] { transform: none; }
 }
+
+
+/* Емблема ПЦУ в заставці (малюється пером — див. OcuEmblemAnimated) */
+.ocu-anim svg { display: block; width: 100%; height: 100%; overflow: visible; }

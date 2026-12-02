@@ -310,7 +310,7 @@ export function createParishApi({ readList, writeList }) {
       const body = await readBody(req);
       const fields = { title: text(body.title), date: text(body.date), description: text(body.description), link: text(body.link), category: EVENT_CATEGORIES.includes(text(body.category)) ? text(body.category) : 'schedule' };
       if (!fields.title) return fail(400, 'Заголовок події є обов’язковим');
-      if (!fields.date) return fail(400, 'Дата та час події є обов’язковими');
+      if (!fields.date) return fail(400, 'Дата події є обов’язковою');
       if (fields.link && !isHttpUrl(fields.link)) return fail(400, 'Посилання має починатися з https://');
 
       // Фото: нове (data URL) або видалення
